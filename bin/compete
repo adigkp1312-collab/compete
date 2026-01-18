@@ -1,0 +1,87 @@
+#!/usr/bin/env node
+
+/**
+ * Global CLI for Agent Compete
+ * Install: npm link (from agent-compete-web directory)
+ * Usage: compete "your task here"
+ */
+
+import { spawn, exec } from 'child_process';
+import { fileURLToPath } from 'url';
+import { dirname, join } from 'path';
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = dirname(__filename);
+const projectRoot = join(__dirname, '..');
+
+const PORT = 3000;
+const task = process.argv.slice(2).join(' ');
+
+async function isServerRunning() {
+  return new Promise((resolve) => {
+    exec(`lsof -i :${PORT}`, (error) => {
+      resolve(!error);
+    });
+  });
+}
+
+async function startServer() {
+  return new Promise((resolve) => {
+    const server = spawn('npm', ['run', 'dev'], {
+      cwd: projectRoot,
+      stdio: 'ignore',
+      detached: true,
+    });
+    server.unref();
+
+    // Wait for server to be ready
+    let attempts = 0;
+    const check = setInterval(async () => {
+      attempts++;
+      if (await isServerRunning()) {
+        clearInterval(check);
+        resolve(true);
+      } else if (attempts > 30) {
+        clearInterval(check);
+        resolve(false);
+      }
+    }, 500);
+  });
+}
+
+function openBrowser(url) {
+  const platform = process.platform;
+  const cmd = platform === 'darwin' ? 'open' : platform === 'win32' ? 'start' : 'xdg-open';
+  exec(`${cmd} "${url}"`);
+}
+
+async function main() {
+  console.log('🏆 Agent Compete\n');
+
+  const running = await isServerRunning();
+
+  if (!running) {
+    process.stdout.write('Starting server...');
+    const started = await startServer();
+    if (started) {
+      console.log(' ✓');
+    } else {
+      console.log(' ✗');
+      console.error('Failed to start server. Run manually: cd agent-compete-web && npm run dev');
+      process.exit(1);
+    }
+  } else {
+    console.log('✓ Server running');
+  }
+
+  let url = `http://localhost:${PORT}`;
+  if (task) {
+    url += `?task=${encodeURIComponent(task)}`;
+    console.log(`\nTask: ${task}`);
+  }
+
+  console.log(`\nOpening: ${url}`);
+  openBrowser(url);
+}
+
+main();
