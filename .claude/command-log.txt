@@ -3,3 +3,5 @@
 2026-01-18T14:21:39+05:30	grep -n "export default function Home" /Users/guptaaditya/Applications/agent-compete-web/src/app/page.tsx
 2026-01-18T14:21:49+05:30	wc -l /Users/guptaaditya/Applications/agent-compete-web/src/app/page.tsx
 2026-01-18T14:22:59+05:30	npm run build 2>&1 | tail -20
+2026-01-18T14:29:09+05:30	cd /Users/guptaaditya/Applications/agent-compete-web && git checkout --theirs README.md && git add README.md && git rebase --continue 2>&1
+2026-01-18T14:29:15+05:30	git push -u origin main 2>&1
